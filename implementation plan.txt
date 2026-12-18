@@ -1,0 +1,467 @@
+# COLLEGE CONNECT
+## Complete Product Blueprint & Implementation Plan
+
+**Project Type:** Full-Stack College Student Management & Learning Ecosystem  
+**Frontend:** React.js  
+**Backend:** Java + Spring Boot  
+**Database:** PostgreSQL (SQL)  
+**Authentication:** Spring Security + JWT  
+**Architecture:** Modular Monolith  
+**Design Direction:** Modern, playful, interactive SaaS dashboard with light and dark themes.
+
+---
+
+# 1. PROJECT VISION
+
+Build a centralized college platform where students can manage their academic resources, prepare for placements, interact with other students, track their learning progress and access college updates.
+
+Administrators should have complete control over academic resources, student records, announcements, placement roadmaps, notes and platform management.
+
+The platform should provide a personalized experience for every student while maintaining strict privacy and security.
+
+## Main objectives
+
+1. Centralize college academic resources.
+2. Make placement preparation structured and interactive.
+3. Encourage student collaboration and doubt solving.
+4. Introduce AI-assisted learning.
+5. Gamify learning through streaks, levels and progress tracking.
+6. Simplify academic content management for administrators and faculty.
+7. Build a scalable platform that can eventually support multiple departments and colleges.
+
+---
+
+# 2. USER ROLES AND ACCESS CONTROL
+
+## A. Student
+
+Every student gets an individual account and personalized dashboard.
+
+Students can:
+- Access their academic resources.
+- View previous year question papers.
+- View their personal timetable and calendar.
+- Track daily learning streaks.
+- Access placement preparation.
+- Follow career roadmaps.
+- Participate in community discussions.
+- Access notes and AI learning tools.
+- Attempt quizzes and mock tests.
+- Read college and placement updates.
+- Save and bookmark resources.
+- Manage their own profile.
+
+**Privacy rule:** Students must never be able to access another student's private profile, academic records, personal details, mock test results or account information.
+
+## B. Admin
+
+The administrator has a separate dashboard with management permissions.
+
+Admin can:
+- Add, edit and remove student records.
+- Manage faculty accounts.
+- Manage departments, branches and semesters.
+- Upload and organize notes.
+- Upload previous year papers.
+- Create and update timetables.
+- Publish college announcements.
+- Publish placement and job updates.
+- Create placement roadmaps.
+- Create and schedule mock tests.
+- Manage community content.
+- View platform analytics.
+- Manage permissions and access.
+- Review reports and moderate inappropriate posts.
+
+All sensitive administrative operations should be logged through audit records.
+
+## C. Faculty / Content Manager
+
+Recommended additional role for future expansion.
+
+Faculty members can receive restricted permissions to:
+- Upload notes.
+- Upload assignments.
+- Publish academic announcements.
+- Create quizzes.
+- Answer student doubts.
+- Manage their assigned subjects.
+
+The initial product can launch with Student and Admin portals, while the backend supports additional roles.
+
+---
+
+# 3. STUDENT DASHBOARD – MAIN NAVIGATION
+
+The main dashboard will use a custom curved horizontal navigation system.
+
+## Signature UI: Interactive Arc Navigation
+
+The navigation should not look like an ordinary horizontal row of rectangular buttons.
+
+Design concept:
+- Rectangular or slightly rounded cards arranged along a gentle semicircular arc.
+- Cards remain small by default.
+- The card closest to the cursor becomes larger.
+- The active card receives a glow and smooth enlargement animation.
+- Nearby cards can subtly respond to cursor proximity.
+- Other cards remain compact.
+- Users can scroll horizontally to explore more sections.
+- Left and right navigation arrows allow movement.
+- Clicking a card opens its respective module.
+- On mobile, replace hover interaction with touch selection.
+
+Suggested implementation:
+- React + Motion.
+- CSS transforms and curved positioning.
+- Mouse-position tracking.
+- Horizontal scrolling.
+- Responsive touch interactions.
+
+This should become the signature navigation feature of the portal.
+
+## Main sections
+
+1. Previous Year Papers
+2. Calendar
+3. Learning Streaks
+4. Placements
+5. Community
+6. Notes Library
+7. News & Updates
+8. Mock Tests
+9. Timetable
+10. Campus Events
+
+The dashboard should also include:
+- Personalized greeting.
+- Today's schedule.
+- Upcoming deadlines.
+- Recent announcements.
+- Learning progress.
+- Placement updates.
+- Quick access to saved resources.
+
+---
+
+# 4. MODULE-WISE FUNCTIONAL REQUIREMENTS
+
+## MODULE 1: Previous Year Question Papers
+
+A centralized question paper repository.
+
+### Student features
+- Search question papers.
+- Filter by department.
+- Filter by semester.
+- Filter by subject.
+- Filter by academic year.
+- Preview PDFs.
+- Download papers.
+- Bookmark important papers.
+
+### Admin features
+- Upload question papers.
+- Add subject information.
+- Select semester and department.
+- Enter examination year.
+- Edit paper metadata.
+- Replace or remove incorrect uploads.
+
+### Suggested organization
+
+Department → Semester → Subject → Academic Year → Question Paper.
+
+---
+
+## MODULE 2: Calendar & Timetable
+
+A combined academic calendar and personal schedule.
+
+### Calendar
+- Upcoming examinations.
+- Assignment deadlines.
+- College holidays.
+- Events and workshops.
+- Placement drives.
+- Mock test dates.
+- Important academic deadlines.
+
+### Timetable
+- Daily class schedule.
+- Weekly timetable.
+- Subject name.
+- Faculty name.
+- Classroom details.
+- Class timing.
+
+### Admin
+- Create and edit timetable.
+- Add holidays.
+- Publish examination schedules.
+- Add important dates.
+- Update cancelled or rescheduled classes.
+
+### Student experience
+- Personalized daily schedule.
+- Upcoming events.
+- Calendar reminders.
+- Weekly view and monthly view.
+
+---
+
+## MODULE 3: Learning Streaks & Gamification
+
+Introduce a playful learning experience.
+
+### Features
+- Daily login or learning activity streak.
+- Daily learning goals.
+- Streak calendar.
+- Weekly progress.
+- Achievement badges.
+- XP points.
+- Learning milestones.
+
+### Example achievements
+- First Day: Complete your first learning activity.
+- Seven-Day Warrior: Maintain a seven-day streak.
+- Quiz Master: Complete ten quizzes.
+- Consistent Learner: Complete 30 days of learning activities.
+
+### Important logic
+A streak should count meaningful learning activities rather than merely opening the website.
+
+Students should be able to see their own progress and achievements, not another student's private activity.
+
+---
+
+## MODULE 4: Placement Preparation
+
+One of the most important modules.
+
+This section should work as a complete career preparation platform.
+
+### A. Placement News
+- Company announcements.
+- Internship opportunities.
+- Job openings.
+- Campus placement drives.
+- Eligibility criteria.
+- Application deadlines.
+- Interview experiences.
+
+### B. Placement Resources
+- Aptitude preparation.
+- DSA resources.
+- Java preparation.
+- SQL and DBMS.
+- Operating Systems.
+- Computer Networks.
+- OOP concepts.
+- HR interview preparation.
+- Resume preparation.
+- Technical interview questions.
+
+### C. Career Roadmap – Interactive Game-Like Learning Path
+
+This is a signature feature.
+
+Create a visual road or journey map where students progress through different career paths.
+
+Think of a game map with multiple levels, milestones and checkpoints.
+
+#### Admin functionality
+
+Admin can create custom career paths.
+
+For example:
+
+**Path 1: Java Backend Developer**
+
+Level 1 – Java Fundamentals
+- OOP.
+- Collections.
+- Exception Handling.
+- Multithreading.
+
+Level 2 – Database Fundamentals
+- SQL.
+- PostgreSQL.
+- Joins.
+- Indexing.
+
+Level 3 – Backend Development
+- Spring Boot.
+- REST APIs.
+- Spring Security.
+- JWT.
+
+Level 4 – Advanced Backend
+- Microservices.
+- Redis.
+- Docker.
+- System Design.
+
+Level 5 – Interview Preparation
+- DSA.
+- Backend projects.
+- Mock interviews.
+- Resume preparation.
+
+**Path 2: AI/ML Engineer**
+
+Level 1 – Python Fundamentals.
+
+Level 2 – Mathematics and Statistics.
+
+Level 3 – Machine Learning.
+
+Level 4 – Deep Learning.
+
+Level 5 – NLP and Transformers.
+
+Level 6 – LLMs and RAG.
+
+Level 7 – Deployment and MLOps.
+
+#### Custom path creation
+
+Admin should be able to:
+- Create a career path name.
+- Add a job role or course name.
+- Add a description.
+- Create multiple levels.
+- Add required skills to each level.
+- Add learning resources.
+- Add videos and documentation links.
+- Add practical assignments.
+- Define completion requirements.
+- Rearrange levels.
+- Edit or remove skills.
+
+#### Student experience
+
+- Browse available career paths.
+- Enroll in a path.
+- View the roadmap as a visual journey.
+- Unlock subsequent levels after meeting completion requirements.
+- Mark skills as completed.
+- Track progress.
+- Access recommended resources.
+- Earn badges for milestones.
+
+The road should visually progress as students complete levels.
+
+---
+
+## MODULE 5: Community & Doubt-Solving Forum
+
+Create an interactive student community.
+
+### Features
+- Create posts.
+- Ask academic doubts.
+- Add subject tags.
+- Reply to discussions.
+- Upvote helpful answers.
+- Mark questions as solved.
+- Search discussions.
+- Bookmark posts.
+- Report inappropriate content.
+- Anonymous doubt posting.
+
+### Admin moderation
+- Remove inappropriate posts.
+- Review reports.
+- Restrict abusive accounts.
+- Pin important discussions.
+
+### Privacy
+Only intentionally shared community information should be visible to other students. Private account information must remain inaccessible.
+
+---
+
+## MODULE 6: Notes Library + AI Notes Assistant
+
+A centralized academic notes repository.
+
+### Admin / Faculty functionality
+- Upload PDF notes.
+- Enter subject name.
+- Enter topic name.
+- Select department.
+- Select semester.
+- Add faculty details.
+- Add descriptions and tags.
+- Edit and delete resources.
+
+### Student functionality
+- Browse notes.
+- Search by topic.
+- Filter by subject.
+- Preview and download PDFs.
+- Bookmark notes.
+- Organize saved notes.
+
+### AI-powered features
+
+**1. AI Summarizer**
+- Upload or select a PDF.
+- Extract its content.
+- Generate a concise summary.
+- Generate chapter-wise summaries.
+- Highlight important concepts.
+
+**2. Quiz Generator**
+- Generate MCQs from notes.
+- Generate true/false questions.
+- Generate short-answer questions.
+- Allow students to choose difficulty.
+- Show answers and explanations.
+
+**3. Ask Your Notes**
+- Students can ask questions about a specific PDF.
+- AI retrieves relevant content.
+- Answers should be grounded in the uploaded notes.
+- Show relevant page references wherever possible.
+
+**4. Flashcard Generator**
+- Generate question-answer flashcards.
+- Support revision mode.
+
+**5. Important Questions**
+- Generate possible exam questions.
+- Organize questions by topic.
+
+AI processing should run asynchronously using background jobs rather than making students wait for long PDF processing requests.
+
+---
+
+## MODULE 7: News & Updates
+
+A centralized news feed.
+
+### Categories
+- College announcements.
+- Placement news.
+- Internship opportunities.
+- Hackathons.
+- Technical events.
+- Workshops.
+- Academic updates.
+- Examination notices.
+- Holidays.
+
+### Admin functionality
+- Publish news.
+- Add descriptions.
+- Add external links.
+- Upload images.
+- Select categories.
+- Schedule announcements.
+- Edit or remove updates.
+
+### Student functionality
+- Browse news.
+- Filter categories.
