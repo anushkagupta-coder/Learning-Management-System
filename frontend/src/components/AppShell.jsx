@@ -64,56 +64,54 @@ export default function AppShell({ activeView, onNavigate, children }) {
   ];
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between p-4">
-      <div>
-        <div className="flex items-center gap-2.5 px-2 py-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25">
-            <GraduationCap className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="font-display text-sm font-extrabold tracking-tight">College Connect</p>
-            <p className="font-mono-tech text-[10px] text-[var(--text-secondary)]">v1.0 // ALL_MODULES</p>
-          </div>
+    <div className="flex h-full flex-col p-4">
+      <div className="flex shrink-0 items-center gap-2.5 px-2 py-2">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25">
+          <GraduationCap className="h-5 w-5" />
         </div>
-
-        <nav className="mt-6 space-y-1.5" aria-label="Primary Sidebar">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = activeView === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  onNavigate(item.id);
-                  setMobileOpen(false);
-                }}
-                className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                  active
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/25'
-                    : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4" />
-                  <span>{item.label}</span>
-                </span>
-                {item.badge && (
-                  <span
-                    className={`rounded-md px-1.5 py-0.5 font-mono-tech text-[10px] ${
-                      active ? 'bg-white/20 text-white' : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300'
-                    }`}
-                  >
-                    {item.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
+        <div>
+          <p className="font-display text-sm font-extrabold tracking-tight">College Connect</p>
+          <p className="font-mono-tech text-[10px] text-[var(--text-secondary)]">v1.0 // ALL_MODULES</p>
+        </div>
       </div>
 
-      <div className="space-y-3 border-t border-[var(--border-subtle)] pt-4">
+      <nav className="mt-5 min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1" aria-label="Primary Sidebar">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const active = activeView === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                onNavigate(item.id);
+                setMobileOpen(false);
+              }}
+              className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                active
+                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/25'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
+              }`}
+            >
+              <span className="flex items-center gap-2.5">
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </span>
+              {item.badge && (
+                <span
+                  className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono-tech text-[10px] ${
+                    active ? 'bg-white/20 text-white' : 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300'
+                  }`}
+                >
+                  {item.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="mt-3 shrink-0 space-y-3 border-t border-[var(--border-subtle)] pt-4">
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
           <p className="truncate text-xs font-semibold text-[var(--text-primary)]">{user?.fullName}</p>
           <p className="truncate text-[11px] text-[var(--text-secondary)]">{user?.email}</p>
@@ -153,7 +151,7 @@ export default function AppShell({ activeView, onNavigate, children }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div className="fixed inset-0 bg-black/50 backdrop-blur-xs" onClick={() => setMobileOpen(false)} />
-          <aside className="relative z-10 w-68 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur-xl">
+          <aside className="relative z-10 h-full w-68 overflow-hidden border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] backdrop-blur-xl">
             <button
               type="button"
               onClick={() => setMobileOpen(false)}

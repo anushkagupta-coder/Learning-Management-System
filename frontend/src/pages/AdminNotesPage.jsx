@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BookMarked, Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import { apiClient } from '../api/client';
@@ -18,6 +18,7 @@ export default function AdminNotesPage() {
   const queryClient = useQueryClient();
   const [form, setForm] = useState(EMPTY_FORM);
   const [file, setFile] = useState(null);
+  const fileInputRef = useRef(null);
   const [editing, setEditing] = useState(null);
   const [feedback, setFeedback] = useState({ type: '', message: '' });
 
@@ -72,11 +73,21 @@ export default function AdminNotesPage() {
       setFeedback({ type: 'success', message: editing ? 'Study note updated.' : 'Study note uploaded.' });
       setForm(EMPTY_FORM);
       setFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
       setEditing(null);
       invalidate();
     },
     onError: (err) => {
-      setFeedback({ type: 'error', message: err.response?.data?.message || 'Could not save study note.' });
+      const data = err.response?.data;
+      const details = data?.fieldErrors
+        ? Object.entries(data.fieldErrors)
+            .map(([f, m]) => `${f}: ${m}`)
+            .join(' | ')
+        : '';
+      setFeedback({
+        type: 'error',
+        message: details ? `${data?.message || 'Validation failed'} (${details})` : data?.message || 'Could not save study note.',
+      });
     },
   });
 
@@ -116,6 +127,11 @@ export default function AdminNotesPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (!editing && !file) {
+              setFeedback({ type: 'error', message: 'Please select a PDF file (.pdf) before uploading.' });
+              return;
+            }
+            setFeedback({ type: '', message: '' });
             saveMutation.mutate();
           }}
           className="space-y-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm lg:col-span-2"
@@ -225,17 +241,25 @@ export default function AdminNotesPage() {
             className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm"
           />
 
-          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-sky-500/40 bg-sky-500/5 px-4 py-3 text-xs font-semibold text-sky-600 dark:text-sky-300">
-            <Upload className="h-4 w-4" />
-            <span>{file ? file.name : editing ? 'Replace PDF (optional)' : 'Select PDF File (.pdf)'}</span>
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-sky-500/40 bg-sky-500/5 px-4 py-3 text-xs font-semibold text-sky-600 transition hover:bg-sky-500/10 dark:text-sky-300">
+            <Upload className="h-4 w-4 shrink-0" />
+            <span className="truncate">{file ? file.name : editing ? 'Replace PDF (optional)' : 'Select PDF File (.pdf)'}</span>
             <input
+              ref={fileInputRef}
               type="file"
               accept="application/pdf,.pdf"
-              required={!editing}
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              onChange={(e) => {
+                setFile(e.target.files?.[0] || null);
+                setFeedback({ type: '', message: '' });
+              }}
               className="hidden"
             />
           </label>
+          {(form.departmentId || form.semesterId) && availableSubjects.length === 0 && (
+            <p className="text-[11px] text-amber-600 dark:text-amber-300">
+              No subjects found for this department &amp; semester. Add one in Academic Setup first.
+            </p>
+          )}
 
           <button
             type="submit"

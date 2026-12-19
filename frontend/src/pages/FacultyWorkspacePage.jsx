@@ -246,6 +246,11 @@ export default function FacultyWorkspacePage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (!noteFile) {
+              setFeedback({ type: 'error', message: 'Please select a PDF file (.pdf) before uploading.' });
+              return;
+            }
+            setFeedback({ type: '', message: '' });
             uploadNoteMutation.mutate();
           }}
           className="max-w-2xl space-y-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm"
@@ -321,7 +326,6 @@ export default function FacultyWorkspacePage() {
             <input
               type="file"
               accept="application/pdf,.pdf"
-              required
               onChange={(e) => setNoteFile(e.target.files?.[0] || null)}
               className="hidden"
             />
