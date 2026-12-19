@@ -38,7 +38,7 @@ export const ARC_MODULES = [
     label: 'Learning Streaks',
     shortTag: 'MOD_03',
     icon: Flame,
-    ready: false,
+    ready: true,
     accent: 'from-amber-500 to-orange-500',
   },
   {
@@ -46,7 +46,7 @@ export const ARC_MODULES = [
     label: 'Placements',
     shortTag: 'MOD_04',
     icon: Briefcase,
-    ready: false,
+    ready: true,
     accent: 'from-emerald-500 to-teal-500',
   },
   {
@@ -54,7 +54,7 @@ export const ARC_MODULES = [
     label: 'Community',
     shortTag: 'MOD_05',
     icon: MessageSquare,
-    ready: false,
+    ready: true,
     accent: 'from-pink-500 to-rose-500',
   },
   {
@@ -62,7 +62,7 @@ export const ARC_MODULES = [
     label: 'Notes Library',
     shortTag: 'MOD_06',
     icon: BookMarked,
-    ready: false,
+    ready: true,
     accent: 'from-sky-500 to-indigo-500',
   },
   {
@@ -70,7 +70,7 @@ export const ARC_MODULES = [
     label: 'News & Updates',
     shortTag: 'MOD_07',
     icon: Newspaper,
-    ready: false,
+    ready: true,
     accent: 'from-cyan-500 to-blue-500',
   },
   {
@@ -78,7 +78,7 @@ export const ARC_MODULES = [
     label: 'Mock Tests',
     shortTag: 'MOD_08',
     icon: Trophy,
-    ready: false,
+    ready: true,
     accent: 'from-fuchsia-500 to-purple-600',
   },
   {

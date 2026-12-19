@@ -1,9 +1,36 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Bell, Bookmark, CalendarDays, Clock, FileText, Layers, ShieldCheck, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  Bell,
+  BookMarked,
+  Bookmark,
+  Briefcase,
+  CalendarDays,
+  Clock,
+  FileText,
+  Flame,
+  Layers,
+  MessageSquare,
+  Newspaper,
+  ShieldCheck,
+  Sparkles,
+  Trophy,
+} from 'lucide-react';
 import { apiClient } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
-export default function DashboardOverview({ onOpenPapers, onOpenCalendar, onOpenTimetable, onOpenAdmin }) {
+export default function DashboardOverview({
+  onOpenPapers,
+  onOpenCalendar,
+  onOpenTimetable,
+  onOpenStreaks,
+  onOpenPlacements,
+  onOpenCommunity,
+  onOpenNotes,
+  onOpenNews,
+  onOpenTests,
+  onOpenAdmin,
+}) {
   const { user, isAdmin } = useAuth();
 
   const { data: recentPapers } = useQuery({
@@ -27,6 +54,26 @@ export default function DashboardOverview({ onOpenPapers, onOpenCalendar, onOpen
     queryFn: async () => (await apiClient.get('/calendar/reminders', { params: { days: 7 } })).data,
   });
 
+  const { data: gamification } = useQuery({
+    queryKey: ['gamification-me'],
+    queryFn: async () => (await apiClient.get('/gamification/me')).data,
+  });
+
+  const { data: roadmaps = [] } = useQuery({
+    queryKey: ['placement-roadmaps'],
+    queryFn: async () => (await apiClient.get('/placements/roadmaps')).data,
+  });
+
+  const { data: placementNews = [] } = useQuery({
+    queryKey: ['overview-placement-news'],
+    queryFn: async () => (await apiClient.get('/placements/news')).data,
+  });
+
+  const { data: announcements = [] } = useQuery({
+    queryKey: ['overview-news'],
+    queryFn: async () => (await apiClient.get('/news')).data,
+  });
+
   return (
     <div className="space-y-6">
       <section className="relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-gradient-to-br from-indigo-600/12 via-purple-600/10 to-transparent p-6 shadow-sm">
@@ -34,13 +81,13 @@ export default function DashboardOverview({ onOpenPapers, onOpenCalendar, onOpen
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3 py-1 font-mono-tech text-[11px] font-semibold text-indigo-600 dark:text-indigo-300">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>SYSTEM_READY // MODULES 01 &amp; 02 ACTIVE</span>
+              <span>SYSTEM_READY // MODULES 01–08 ACTIVE</span>
             </div>
             <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
               Welcome back, {user?.fullName}
             </h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Previous Year Question Papers, Academic Calendar, and Daily/Weekly Timetable are live.
+              Papers, Calendar, Timetable, Streaks, Placements, Community, AI Notes, News, and Mock Tests are live.
             </p>
           </div>
 
@@ -56,11 +103,51 @@ export default function DashboardOverview({ onOpenPapers, onOpenCalendar, onOpen
             </button>
             <button
               type="button"
-              onClick={onOpenCalendar}
-              className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold transition hover:border-indigo-500/40"
+              onClick={onOpenNotes}
+              className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold transition hover:border-sky-500/40"
             >
-              <CalendarDays className="h-4 w-4 text-violet-500" />
-              <span>Calendar</span>
+              <BookMarked className="h-4 w-4 text-sky-500" />
+              <span>Notes &amp; AI</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenCommunity}
+              className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold transition hover:border-pink-500/40"
+            >
+              <MessageSquare className="h-4 w-4 text-pink-500" />
+              <span>Community</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenStreaks}
+              className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold transition hover:border-amber-500/40"
+            >
+              <Flame className="h-4 w-4 text-amber-500" />
+              <span>Streaks ({gamification?.currentStreakDays ?? 0}d)</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenPlacements}
+              className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold transition hover:border-emerald-500/40"
+            >
+              <Briefcase className="h-4 w-4 text-emerald-500" />
+              <span>Placements</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenNews}
+              className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold transition hover:border-cyan-500/40"
+            >
+              <Newspaper className="h-4 w-4 text-cyan-500" />
+              <span>News ({announcements.length})</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenTests}
+              className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold transition hover:border-fuchsia-500/40"
+            >
+              <Trophy className="h-4 w-4 text-fuchsia-500" />
+              <span>Mock Tests</span>
             </button>
             {isAdmin && (
               <button
@@ -76,7 +163,7 @@ export default function DashboardOverview({ onOpenPapers, onOpenCalendar, onOpen
         </div>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
         <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-sm">
           <p className="font-mono-tech text-[11px] text-[var(--text-secondary)] uppercase">
             Available Papers
@@ -107,6 +194,34 @@ export default function DashboardOverview({ onOpenPapers, onOpenCalendar, onOpen
             7-Day Reminders
           </p>
           <p className="mt-2 font-display text-3xl font-extrabold">{reminders.length}</p>
+        </div>
+
+        <div
+          onClick={onOpenStreaks}
+          className="cursor-pointer rounded-3xl border border-amber-500/30 bg-amber-500/8 p-5 shadow-sm transition hover:border-amber-500/60"
+        >
+          <p className="font-mono-tech text-[11px] text-amber-600 uppercase dark:text-amber-300">
+            Learning Streak
+          </p>
+          <p className="mt-2 font-display text-3xl font-extrabold">
+            {gamification?.currentStreakDays ?? 0}d
+          </p>
+          <p className="mt-0.5 font-mono-tech text-[10px] text-[var(--text-secondary)]">
+            {gamification?.totalXp ?? 0} XP • LVL {gamification?.currentLevel ?? 1}
+          </p>
+        </div>
+
+        <div
+          onClick={onOpenPlacements}
+          className="cursor-pointer rounded-3xl border border-emerald-500/30 bg-emerald-500/8 p-5 shadow-sm transition hover:border-emerald-500/60"
+        >
+          <p className="font-mono-tech text-[11px] text-emerald-600 uppercase dark:text-emerald-300">
+            Career Quests
+          </p>
+          <p className="mt-2 font-display text-3xl font-extrabold">{roadmaps.length}</p>
+          <p className="mt-0.5 font-mono-tech text-[10px] text-[var(--text-secondary)]">
+            {placementNews.length} placement update(s)
+          </p>
         </div>
       </div>
 

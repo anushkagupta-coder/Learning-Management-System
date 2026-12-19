@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Download, FileText, Loader2, X } from 'lucide-react';
 import { apiClient } from '../api/client';
 
-export default function PdfPreviewModal({ paper, onClose, onDownload }) {
+export default function PdfPreviewModal({ paper, previewPath, subtitle, onClose, onDownload }) {
   const [blobUrl, setBlobUrl] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -16,8 +16,9 @@ export default function PdfPreviewModal({ paper, onClose, onDownload }) {
     setError('');
     setBlobUrl(null);
 
+    const endpoint = previewPath || `/papers/${paper.id}/preview`;
     apiClient
-      .get(`/papers/${paper.id}/preview`, { responseType: 'blob' })
+      .get(endpoint, { responseType: 'blob' })
       .then((res) => {
         if (!active) return;
         const pdfBlob = new Blob([res.data], { type: 'application/pdf' });
@@ -50,7 +51,8 @@ export default function PdfPreviewModal({ paper, onClose, onDownload }) {
             <div className="min-w-0">
               <h3 className="truncate font-display text-sm font-bold">{paper.title}</h3>
               <p className="truncate font-mono-tech text-[11px] text-[var(--text-secondary)]">
-                {paper.departmentCode} → Sem {paper.semesterNumber} → {paper.subjectCode} → {paper.academicYearLabel}
+                {subtitle ||
+                  `${paper.departmentCode} → Sem ${paper.semesterNumber} → ${paper.subjectCode} → ${paper.academicYearLabel}`}
               </p>
             </div>
           </div>

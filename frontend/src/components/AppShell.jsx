@@ -1,15 +1,23 @@
 import { useState } from 'react';
 import {
+  Award,
+  BookMarked,
+  Briefcase,
   Building2,
   CalendarDays,
   Clock,
   FileText,
+  Flame,
   GraduationCap,
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
+  Newspaper,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Trophy,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -24,11 +32,23 @@ export default function AppShell({ activeView, onNavigate, children }) {
     { id: 'papers', label: 'Previous Year Papers', icon: FileText, badge: 'MOD 1' },
     { id: 'calendar', label: 'Academic Calendar', icon: CalendarDays, badge: 'MOD 2' },
     { id: 'timetable', label: 'Timetable', icon: Clock, badge: 'MOD 2' },
+    { id: 'streaks', label: 'Learning Streaks', icon: Flame, badge: 'MOD 3' },
+    { id: 'placements', label: 'Placements & Roadmaps', icon: Briefcase, badge: 'MOD 4' },
+    { id: 'community', label: 'Community Forum', icon: MessageSquare, badge: 'MOD 5' },
+    { id: 'notes', label: 'Notes & AI Studio', icon: BookMarked, badge: 'MOD 6' },
+    { id: 'news', label: 'News & Updates', icon: Newspaper, badge: 'MOD 7' },
+    { id: 'tests', label: 'Mock Tests', icon: Trophy, badge: 'MOD 8' },
     ...(isAdmin
       ? [
           { id: 'admin-academics', label: 'Academic Setup', icon: Building2, badge: 'ADMIN' },
           { id: 'admin-papers', label: 'Paper Manager', icon: ShieldCheck, badge: 'ADMIN' },
           { id: 'admin-schedule', label: 'Schedule Manager', icon: CalendarDays, badge: 'ADMIN' },
+          { id: 'admin-gamification', label: 'Badge Manager', icon: Award, badge: 'ADMIN' },
+          { id: 'admin-placements', label: 'Placement Manager', icon: Briefcase, badge: 'ADMIN' },
+          { id: 'admin-community', label: 'Community Moderation', icon: ShieldAlert, badge: 'ADMIN' },
+          { id: 'admin-notes', label: 'Notes Manager', icon: BookMarked, badge: 'ADMIN' },
+          { id: 'admin-news', label: 'News Publisher', icon: Newspaper, badge: 'ADMIN' },
+          { id: 'admin-tests', label: 'Mock Test Manager', icon: Trophy, badge: 'ADMIN' },
         ]
       : []),
   ];
@@ -42,7 +62,7 @@ export default function AppShell({ activeView, onNavigate, children }) {
           </div>
           <div>
             <p className="font-display text-sm font-extrabold tracking-tight">College Connect</p>
-            <p className="font-mono-tech text-[10px] text-[var(--text-secondary)]">v0.2 // MOD_01-02</p>
+            <p className="font-mono-tech text-[10px] text-[var(--text-secondary)]">v0.8 // MOD_01-08</p>
           </div>
         </div>
 

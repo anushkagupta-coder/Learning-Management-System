@@ -12,6 +12,18 @@ import TimetablePage from './pages/TimetablePage';
 import AdminAcademicsPage from './pages/AdminAcademicsPage';
 import AdminPapersPage from './pages/AdminPapersPage';
 import AdminSchedulePage from './pages/AdminSchedulePage';
+import LearningStreaksPage from './pages/LearningStreaksPage';
+import AdminGamificationPage from './pages/AdminGamificationPage';
+import PlacementsPage from './pages/PlacementsPage';
+import AdminPlacementsPage from './pages/AdminPlacementsPage';
+import CommunityPage from './pages/CommunityPage';
+import AdminCommunityPage from './pages/AdminCommunityPage';
+import NotesLibraryPage from './pages/NotesLibraryPage';
+import AdminNotesPage from './pages/AdminNotesPage';
+import NewsPage from './pages/NewsPage';
+import AdminNewsPage from './pages/AdminNewsPage';
+import MockTestsPage from './pages/MockTestsPage';
+import AdminMockTestsPage from './pages/AdminMockTestsPage';
 
 export default function App() {
   const { isAuthenticated, initializing, isAdmin } = useAuth();
@@ -40,7 +52,19 @@ export default function App() {
       ? 'papers'
       : activeView === 'admin-schedule'
         ? 'calendar'
-        : activeView;
+        : activeView === 'admin-gamification'
+          ? 'streaks'
+          : activeView === 'admin-placements'
+            ? 'placements'
+            : activeView === 'admin-community'
+              ? 'community'
+              : activeView === 'admin-notes'
+                ? 'notes'
+                : activeView === 'admin-news'
+                  ? 'news'
+                  : activeView === 'admin-tests'
+                    ? 'tests'
+                    : activeView;
 
   return (
     <AppShell
@@ -58,7 +82,7 @@ export default function App() {
             <Lock className="h-4 w-4 text-indigo-500" />
             <span>
               <strong>{upcomingNotice.label}</strong> ({upcomingNotice.shortTag}) is scheduled in an upcoming
-              phase. Currently building cleanly module by module — <strong>Modules 1 &amp; 2</strong> are live!
+              phase. Currently building cleanly module by module — <strong>Modules 1–8</strong> are live!
             </span>
           </div>
           <button
@@ -76,15 +100,33 @@ export default function App() {
           onOpenPapers={() => setActiveView('papers')}
           onOpenCalendar={() => setActiveView('calendar')}
           onOpenTimetable={() => setActiveView('timetable')}
+          onOpenStreaks={() => setActiveView('streaks')}
+          onOpenPlacements={() => setActiveView('placements')}
+          onOpenCommunity={() => setActiveView('community')}
+          onOpenNotes={() => setActiveView('notes')}
+          onOpenNews={() => setActiveView('news')}
+          onOpenTests={() => setActiveView('tests')}
           onOpenAdmin={() => setActiveView('admin-academics')}
         />
       )}
       {activeView === 'papers' && <QuestionPapersPage />}
       {activeView === 'calendar' && <CalendarPage />}
       {activeView === 'timetable' && <TimetablePage />}
+      {activeView === 'streaks' && <LearningStreaksPage />}
+      {activeView === 'placements' && <PlacementsPage />}
+      {activeView === 'community' && <CommunityPage />}
+      {activeView === 'notes' && <NotesLibraryPage />}
+      {activeView === 'news' && <NewsPage />}
+      {activeView === 'tests' && <MockTestsPage />}
       {activeView === 'admin-academics' && isAdmin && <AdminAcademicsPage />}
       {activeView === 'admin-papers' && isAdmin && <AdminPapersPage />}
       {activeView === 'admin-schedule' && isAdmin && <AdminSchedulePage />}
+      {activeView === 'admin-gamification' && isAdmin && <AdminGamificationPage />}
+      {activeView === 'admin-placements' && isAdmin && <AdminPlacementsPage />}
+      {activeView === 'admin-community' && isAdmin && <AdminCommunityPage />}
+      {activeView === 'admin-notes' && isAdmin && <AdminNotesPage />}
+      {activeView === 'admin-news' && isAdmin && <AdminNewsPage />}
+      {activeView === 'admin-tests' && isAdmin && <AdminMockTestsPage />}
     </AppShell>
   );
 }

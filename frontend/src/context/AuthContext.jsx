@@ -69,6 +69,7 @@ export function AuthProvider({ children }) {
         loginStudent,
         registerStudent,
         loginAdmin,
+        refreshUser: hydrate,
         logout,
       }}
     >
