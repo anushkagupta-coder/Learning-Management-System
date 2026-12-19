@@ -2,8 +2,10 @@ package com.collegeconnect;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -14,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.annotation.DirtiesContext.ClassMode;
 import org.springframework.test.context.ActiveProfiles;
@@ -80,12 +83,28 @@ class Module3And4IntegrationTest {
                         .content("{\"code\":\"HACK\",\"title\":\"Hack\",\"description\":\"Blocked\",\"criteriaType\":\"TOTAL_ACTIVITIES\",\"thresholdValue\":1,\"xpReward\":10}"))
                 .andExpect(status().isForbidden());
 
-        mockMvc.perform(post("/api/admin/achievements")
+        long badgeId = objectMapper.readTree(mockMvc.perform(post("/api/admin/achievements")
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"FIRST_DAY\",\"title\":\"First Day\",\"description\":\"Complete your first learning activity.\",\"criteriaType\":\"TOTAL_ACTIVITIES\",\"thresholdValue\":1,\"xpReward\":50,\"badgeIcon\":\"sparkles\",\"active\":true}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.code").value("FIRST_DAY"));
+                .andExpect(jsonPath("$.code").value("FIRST_DAY"))
+                .andReturn().getResponse().getContentAsString()).get("id").asLong();
+
+        byte[] minimalPng = new byte[] {
+                (byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+                0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52
+        };
+        MockMultipartFile badgeImg = new MockMultipartFile("image", "badge.png", "image/png", minimalPng);
+        mockMvc.perform(multipart("/api/admin/achievements/" + badgeId + "/image").file(badgeImg)
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.hasBadgeImage").value(true));
+
+        mockMvc.perform(get("/api/gamification/achievements/" + badgeId + "/image")
+                        .header("Authorization", "Bearer " + student1))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_PNG));
 
         mockMvc.perform(put("/api/gamification/goal")
                         .header("Authorization", "Bearer " + student1)
