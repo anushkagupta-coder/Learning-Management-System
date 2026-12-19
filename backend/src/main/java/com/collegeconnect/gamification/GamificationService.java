@@ -7,6 +7,8 @@ import com.collegeconnect.auth.UserRepository;
 import com.collegeconnect.common.audit.AuditLogService;
 import com.collegeconnect.common.exception.ApiException;
 import com.collegeconnect.common.exception.ResourceNotFoundException;
+import com.collegeconnect.common.storage.StorageService;
+import com.collegeconnect.common.storage.StorageService.StoredFile;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -20,9 +22,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class GamificationService {
@@ -51,10 +55,13 @@ public class GamificationService {
             Integer thresholdValue,
             Integer xpReward,
             String badgeIcon,
+            boolean hasBadgeImage,
             boolean active,
             boolean unlocked,
             Instant unlockedAt
     ) {}
+
+    public record BadgeImagePayload(Resource resource, String contentType, String filename) {}
 
     public record GamificationSummaryDto(
             int currentStreakDays,
@@ -116,6 +123,7 @@ public class GamificationService {
     private final StudentProfileRepository studentProfileRepository;
     private final UserRepository userRepository;
     private final AuditLogService auditLogService;
+    private final StorageService storageService;
 
     public GamificationService(
             StudentStreakRepository streakRepository,
@@ -125,7 +133,8 @@ public class GamificationService {
             StudentAchievementRepository studentAchievementRepository,
             StudentProfileRepository studentProfileRepository,
             UserRepository userRepository,
-            AuditLogService auditLogService) {
+            AuditLogService auditLogService,
+            StorageService storageService) {
         this.streakRepository = streakRepository;
         this.activityRepository = activityRepository;
         this.xpRepository = xpRepository;
@@ -134,6 +143,7 @@ public class GamificationService {
         this.studentProfileRepository = studentProfileRepository;
         this.userRepository = userRepository;
         this.auditLogService = auditLogService;
+        this.storageService = storageService;
     }
 
     @Transactional(readOnly = true)
@@ -323,10 +333,7 @@ public class GamificationService {
     @Transactional(readOnly = true)
     public List<AchievementDto> listAllAchievementsForAdmin() {
         return achievementRepository.findAllByOrderByIdAsc().stream()
-                .map(a -> new AchievementDto(
-                        a.getId(), a.getCode(), a.getTitle(), a.getDescription(),
-                        a.getCriteriaType(), a.getThresholdValue(), a.getXpReward(),
-                        a.getBadgeIcon(), a.isActive(), false, null))
+                .map(a -> toAchievementDto(a, false, null))
                 .toList();
     }
 
@@ -344,9 +351,7 @@ public class GamificationService {
                 String.valueOf(a.getId()), "Created achievement '" + a.getTitle() + "' (" + a.getCriteriaType()
                         + " >= " + a.getThresholdValue() + ")");
 
-        return new AchievementDto(a.getId(), a.getCode(), a.getTitle(), a.getDescription(),
-                a.getCriteriaType(), a.getThresholdValue(), a.getXpReward(),
-                a.getBadgeIcon(), a.isActive(), false, null);
+        return toAchievementDto(a, false, null);
     }
 
     @Transactional
@@ -365,9 +370,51 @@ public class GamificationService {
         auditLogService.record(admin.getId(), admin.getUsername(), "ACHIEVEMENT_UPDATED", "Achievement",
                 String.valueOf(a.getId()), "Updated achievement '" + a.getTitle() + "'");
 
-        return new AchievementDto(a.getId(), a.getCode(), a.getTitle(), a.getDescription(),
-                a.getCriteriaType(), a.getThresholdValue(), a.getXpReward(),
-                a.getBadgeIcon(), a.isActive(), false, null);
+        return toAchievementDto(a, false, null);
+    }
+
+    @Transactional
+    public AchievementDto uploadBadgeImage(Long id, MultipartFile imageFile, CustomUserDetails admin) {
+        Achievement a = achievementRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Achievement not found"));
+        String oldKey = a.getBadgeImageKey();
+        StoredFile stored = storageService.storeImage(imageFile, "badges");
+        a.setBadgeImageKey(stored.storageKey());
+        a.setBadgeImageContentType(stored.contentType());
+        a.setBadgeImageFilename(stored.originalFilename());
+        a = achievementRepository.save(a);
+        storageService.deleteIfExists(oldKey);
+
+        auditLogService.record(admin.getId(), admin.getUsername(), "ACHIEVEMENT_IMAGE_UPDATED", "Achievement",
+                String.valueOf(id), "Uploaded badge image for '" + a.getTitle() + "'");
+        return toAchievementDto(a, false, null);
+    }
+
+    @Transactional
+    public AchievementDto removeBadgeImage(Long id, CustomUserDetails admin) {
+        Achievement a = achievementRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Achievement not found"));
+        String oldKey = a.getBadgeImageKey();
+        a.setBadgeImageKey(null);
+        a.setBadgeImageContentType(null);
+        a.setBadgeImageFilename(null);
+        a = achievementRepository.save(a);
+        storageService.deleteIfExists(oldKey);
+
+        auditLogService.record(admin.getId(), admin.getUsername(), "ACHIEVEMENT_IMAGE_REMOVED", "Achievement",
+                String.valueOf(id), "Removed badge image for '" + a.getTitle() + "'");
+        return toAchievementDto(a, false, null);
+    }
+
+    @Transactional(readOnly = true)
+    public BadgeImagePayload loadBadgeImage(Long id) {
+        Achievement a = achievementRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Achievement not found"));
+        if (a.getBadgeImageKey() == null) {
+            throw new ResourceNotFoundException("Achievement has no custom badge image");
+        }
+        Resource res = storageService.loadAsResource(a.getBadgeImageKey());
+        return new BadgeImagePayload(res, a.getBadgeImageContentType(), a.getBadgeImageFilename());
     }
 
     @Transactional
@@ -375,8 +422,10 @@ public class GamificationService {
         Achievement a = achievementRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Achievement not found"));
         String title = a.getTitle();
+        String imgKey = a.getBadgeImageKey();
         studentAchievementRepository.deleteByAchievementId(id);
         achievementRepository.delete(a);
+        storageService.deleteIfExists(imgKey);
 
         auditLogService.record(admin.getId(), admin.getUsername(), "ACHIEVEMENT_DELETED", "Achievement",
                 String.valueOf(id), "Deleted achievement '" + title + "'");
@@ -454,10 +503,7 @@ public class GamificationService {
                     xpRepository.save(xp);
                 }
 
-                newlyUnlocked.add(new AchievementDto(
-                        rule.getId(), rule.getCode(), rule.getTitle(), rule.getDescription(),
-                        rule.getCriteriaType(), rule.getThresholdValue(), rule.getXpReward(),
-                        rule.getBadgeIcon(), rule.isActive(), true, sa.getUnlockedAt()));
+                newlyUnlocked.add(toAchievementDto(rule, true, sa.getUnlockedAt()));
             }
         }
         return newlyUnlocked;
@@ -479,12 +525,16 @@ public class GamificationService {
         return achievementRepository.findByActiveTrueOrderByThresholdValueAsc().stream()
                 .map(a -> {
                     Instant unlockedAt = unlockedMap.get(a.getId());
-                    return new AchievementDto(
-                            a.getId(), a.getCode(), a.getTitle(), a.getDescription(),
-                            a.getCriteriaType(), a.getThresholdValue(), a.getXpReward(),
-                            a.getBadgeIcon(), a.isActive(), unlockedAt != null, unlockedAt);
+                    return toAchievementDto(a, unlockedAt != null, unlockedAt);
                 })
                 .toList();
+    }
+
+    private AchievementDto toAchievementDto(Achievement a, boolean unlocked, Instant unlockedAt) {
+        return new AchievementDto(
+                a.getId(), a.getCode(), a.getTitle(), a.getDescription(),
+                a.getCriteriaType(), a.getThresholdValue(), a.getXpReward(),
+                a.getBadgeIcon(), a.getBadgeImageKey() != null, a.isActive(), unlocked, unlockedAt);
     }
 
     private Map<LocalDate, DailyCalendarCellDto> buildDailyMap(Long userId, LocalDate from, LocalDate to) {

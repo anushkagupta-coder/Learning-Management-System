@@ -39,6 +39,15 @@ public class Achievement {
     @Column(nullable = false, length = 40)
     private String badgeIcon = "award";
 
+    @Column(length = 500)
+    private String badgeImageKey;
+
+    @Column(length = 80)
+    private String badgeImageContentType;
+
+    @Column(length = 255)
+    private String badgeImageFilename;
+
     @Column(nullable = false)
     private boolean active = true;
 
@@ -57,6 +66,12 @@ public class Achievement {
     public void setXpReward(Integer xpReward) { this.xpReward = xpReward; }
     public String getBadgeIcon() { return badgeIcon; }
     public void setBadgeIcon(String badgeIcon) { this.badgeIcon = badgeIcon; }
+    public String getBadgeImageKey() { return badgeImageKey; }
+    public void setBadgeImageKey(String badgeImageKey) { this.badgeImageKey = badgeImageKey; }
+    public String getBadgeImageContentType() { return badgeImageContentType; }
+    public void setBadgeImageContentType(String badgeImageContentType) { this.badgeImageContentType = badgeImageContentType; }
+    public String getBadgeImageFilename() { return badgeImageFilename; }
+    public void setBadgeImageFilename(String badgeImageFilename) { this.badgeImageFilename = badgeImageFilename; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
 }
