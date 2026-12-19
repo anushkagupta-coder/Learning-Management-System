@@ -24,6 +24,8 @@ import NewsPage from './pages/NewsPage';
 import AdminNewsPage from './pages/AdminNewsPage';
 import MockTestsPage from './pages/MockTestsPage';
 import AdminMockTestsPage from './pages/AdminMockTestsPage';
+import CampusEventsPage from './pages/CampusEventsPage';
+import AdminCampusEventsPage from './pages/AdminCampusEventsPage';
 
 export default function App() {
   const { isAuthenticated, initializing, isAdmin } = useAuth();
@@ -64,7 +66,9 @@ export default function App() {
                   ? 'news'
                   : activeView === 'admin-tests'
                     ? 'tests'
-                    : activeView;
+                    : activeView === 'admin-events'
+                      ? 'events'
+                      : activeView;
 
   return (
     <AppShell
@@ -106,6 +110,7 @@ export default function App() {
           onOpenNotes={() => setActiveView('notes')}
           onOpenNews={() => setActiveView('news')}
           onOpenTests={() => setActiveView('tests')}
+          onOpenEvents={() => setActiveView('events')}
           onOpenAdmin={() => setActiveView('admin-academics')}
         />
       )}
@@ -118,6 +123,7 @@ export default function App() {
       {activeView === 'notes' && <NotesLibraryPage />}
       {activeView === 'news' && <NewsPage />}
       {activeView === 'tests' && <MockTestsPage />}
+      {activeView === 'events' && <CampusEventsPage />}
       {activeView === 'admin-academics' && isAdmin && <AdminAcademicsPage />}
       {activeView === 'admin-papers' && isAdmin && <AdminPapersPage />}
       {activeView === 'admin-schedule' && isAdmin && <AdminSchedulePage />}
@@ -127,6 +133,7 @@ export default function App() {
       {activeView === 'admin-notes' && isAdmin && <AdminNotesPage />}
       {activeView === 'admin-news' && isAdmin && <AdminNewsPage />}
       {activeView === 'admin-tests' && isAdmin && <AdminMockTestsPage />}
+      {activeView === 'admin-events' && isAdmin && <AdminCampusEventsPage />}
     </AppShell>
   );
 }

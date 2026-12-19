@@ -14,6 +14,7 @@ import {
   Menu,
   MessageSquare,
   Newspaper,
+  PartyPopper,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -38,6 +39,7 @@ export default function AppShell({ activeView, onNavigate, children }) {
     { id: 'notes', label: 'Notes & AI Studio', icon: BookMarked, badge: 'MOD 6' },
     { id: 'news', label: 'News & Updates', icon: Newspaper, badge: 'MOD 7' },
     { id: 'tests', label: 'Mock Tests', icon: Trophy, badge: 'MOD 8' },
+    { id: 'events', label: 'Campus Events', icon: PartyPopper, badge: 'MOD 10' },
     ...(isAdmin
       ? [
           { id: 'admin-academics', label: 'Academic Setup', icon: Building2, badge: 'ADMIN' },
@@ -49,6 +51,7 @@ export default function AppShell({ activeView, onNavigate, children }) {
           { id: 'admin-notes', label: 'Notes Manager', icon: BookMarked, badge: 'ADMIN' },
           { id: 'admin-news', label: 'News Publisher', icon: Newspaper, badge: 'ADMIN' },
           { id: 'admin-tests', label: 'Mock Test Manager', icon: Trophy, badge: 'ADMIN' },
+          { id: 'admin-events', label: 'Event Manager', icon: PartyPopper, badge: 'ADMIN' },
         ]
       : []),
   ];
@@ -62,7 +65,7 @@ export default function AppShell({ activeView, onNavigate, children }) {
           </div>
           <div>
             <p className="font-display text-sm font-extrabold tracking-tight">College Connect</p>
-            <p className="font-mono-tech text-[10px] text-[var(--text-secondary)]">v0.8 // MOD_01-08</p>
+            <p className="font-mono-tech text-[10px] text-[var(--text-secondary)]">v1.0 // ALL_MODULES</p>
           </div>
         </div>
 

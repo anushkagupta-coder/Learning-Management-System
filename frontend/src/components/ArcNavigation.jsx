@@ -94,7 +94,7 @@ export const ARC_MODULES = [
     label: 'Campus Events',
     shortTag: 'MOD_10',
     icon: PartyPopper,
-    ready: false,
+    ready: true,
     accent: 'from-orange-500 to-red-500',
   },
 ];
