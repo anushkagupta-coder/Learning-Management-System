@@ -34,6 +34,17 @@ public class AuthService {
             Long semesterId
     ) {}
 
+    public record UpdateProfileRequest(
+            @NotBlank @Size(min = 2, max = 120) String fullName,
+            Long departmentId,
+            Long semesterId
+    ) {}
+
+    public record ChangePasswordRequest(
+            @NotBlank String currentPassword,
+            @NotBlank @Size(min = 6, max = 100) String newPassword
+    ) {}
+
     public record UserSummaryDto(
             Long id,
             String email,
@@ -46,7 +57,9 @@ public class AuthService {
             Integer semesterNumber,
             Integer xpPoints,
             Integer currentLevel,
-            String designation
+            String designation,
+            String employeeCode,
+            List<Long> assignedSubjectIds
     ) {}
 
     public record AuthResponse(String token, UserSummaryDto user) {}
@@ -55,6 +68,7 @@ public class AuthService {
     private final RoleRepository roleRepository;
     private final StudentProfileRepository studentProfileRepository;
     private final AdminProfileRepository adminProfileRepository;
+    private final FacultyProfileRepository facultyProfileRepository;
     private final DepartmentRepository departmentRepository;
     private final SemesterRepository semesterRepository;
     private final PasswordEncoder passwordEncoder;
@@ -66,6 +80,7 @@ public class AuthService {
             RoleRepository roleRepository,
             StudentProfileRepository studentProfileRepository,
             AdminProfileRepository adminProfileRepository,
+            FacultyProfileRepository facultyProfileRepository,
             DepartmentRepository departmentRepository,
             SemesterRepository semesterRepository,
             PasswordEncoder passwordEncoder,
@@ -75,6 +90,7 @@ public class AuthService {
         this.roleRepository = roleRepository;
         this.studentProfileRepository = studentProfileRepository;
         this.adminProfileRepository = adminProfileRepository;
+        this.facultyProfileRepository = facultyProfileRepository;
         this.departmentRepository = departmentRepository;
         this.semesterRepository = semesterRepository;
         this.passwordEncoder = passwordEncoder;
@@ -134,10 +150,12 @@ public class AuthService {
         boolean hasRole = userDetails.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals(requiredRole.name()));
         if (!hasRole) {
-            throw new ApiException(HttpStatus.FORBIDDEN,
-                    requiredRole == RoleName.ROLE_ADMIN
-                            ? "Admin portal access requires an administrator account"
-                            : "Student portal access requires a student account");
+            String msg = switch (requiredRole) {
+                case ROLE_ADMIN -> "Admin portal access requires an administrator account";
+                case ROLE_FACULTY -> "Faculty portal access requires a faculty account";
+                default -> "Student portal access requires a student account";
+            };
+            throw new ApiException(HttpStatus.FORBIDDEN, msg);
         }
 
         User user = userRepository.findById(userDetails.getId())
@@ -154,6 +172,41 @@ public class AuthService {
         return toSummary(user);
     }
 
+    @Transactional
+    public UserSummaryDto updateMyProfile(Long userId, UpdateProfileRequest req) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Authenticated user not found"));
+        user.setFullName(req.fullName().trim());
+        user = userRepository.save(user);
+
+        studentProfileRepository.findDetailedByUserId(userId).ifPresent(sp -> {
+            if (req.departmentId() != null) {
+                Department dept = departmentRepository.findById(req.departmentId())
+                        .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Invalid department"));
+                sp.setDepartment(dept);
+            }
+            if (req.semesterId() != null) {
+                Semester sem = semesterRepository.findById(req.semesterId())
+                        .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Invalid semester"));
+                sp.setSemester(sem);
+            }
+            studentProfileRepository.save(sp);
+        });
+
+        return toSummary(user);
+    }
+
+    @Transactional
+    public void changePassword(Long userId, ChangePasswordRequest req) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Authenticated user not found"));
+        if (!passwordEncoder.matches(req.currentPassword(), user.getPasswordHash())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Current password is incorrect");
+        }
+        user.setPasswordHash(passwordEncoder.encode(req.newPassword()));
+        userRepository.save(user);
+    }
+
     private UserSummaryDto toSummary(User user) {
         List<String> roles = user.getRoles().stream()
                 .map(r -> r.getName().name())
@@ -162,6 +215,18 @@ public class AuthService {
 
         StudentProfile sp = studentProfileRepository.findDetailedByUserId(user.getId()).orElse(null);
         AdminProfile ap = adminProfileRepository.findByUserId(user.getId()).orElse(null);
+        FacultyProfile fp = facultyProfileRepository.findDetailedByUserId(user.getId()).orElse(null);
+
+        Long deptId = sp != null && sp.getDepartment() != null
+                ? sp.getDepartment().getId()
+                : (fp != null && fp.getDepartment() != null ? fp.getDepartment().getId() : null);
+        String deptName = sp != null && sp.getDepartment() != null
+                ? sp.getDepartment().getName()
+                : (fp != null && fp.getDepartment() != null ? fp.getDepartment().getName() : null);
+        String designation = ap != null ? ap.getDesignation() : (fp != null ? fp.getDesignation() : null);
+        List<Long> assignedSubjectIds = fp != null
+                ? fp.getAssignedSubjects().stream().map(s -> s.getId()).sorted().toList()
+                : List.of();
 
         return new UserSummaryDto(
                 user.getId(),
@@ -169,13 +234,15 @@ public class AuthService {
                 user.getFullName(),
                 roles,
                 sp != null ? sp.getRollNumber() : null,
-                sp != null && sp.getDepartment() != null ? sp.getDepartment().getId() : null,
-                sp != null && sp.getDepartment() != null ? sp.getDepartment().getName() : null,
+                deptId,
+                deptName,
                 sp != null && sp.getSemester() != null ? sp.getSemester().getId() : null,
                 sp != null && sp.getSemester() != null ? sp.getSemester().getNumber() : null,
                 sp != null ? sp.getXpPoints() : null,
                 sp != null ? sp.getCurrentLevel() : null,
-                ap != null ? ap.getDesignation() : null
+                designation,
+                fp != null ? fp.getEmployeeCode() : null,
+                assignedSubjectIds
         );
     }
 }

@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import ThemeToggle from '../components/ThemeToggle';
 
 export default function LoginPage() {
-  const { loginStudent, registerStudent, loginAdmin } = useAuth();
+  const { loginStudent, registerStudent, loginFaculty, loginAdmin } = useAuth();
   const [mode, setMode] = useState('student-login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,6 +31,8 @@ export default function LoginPage() {
     try {
       if (mode === 'student-login') {
         await loginStudent({ email, password });
+      } else if (mode === 'faculty-login') {
+        await loginFaculty({ email, password });
       } else if (mode === 'admin-login') {
         await loginAdmin({ email, password });
       } else {
@@ -73,7 +75,7 @@ export default function LoginPage() {
           <div>
             <span className="font-display text-lg font-extrabold tracking-tight">College Connect</span>
             <p className="font-mono-tech text-[10px] text-[var(--text-secondary)]">
-              ACADEMIC ECOSYSTEM // MODULES 01-02
+              ACADEMIC ECOSYSTEM // ALL MODULES LIVE
             </p>
           </div>
         </div>
@@ -88,14 +90,14 @@ export default function LoginPage() {
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-300">
             <Sparkles className="h-3.5 w-3.5" />
-            <span>Module 1 &amp; Module 2 Active</span>
+            <span>Complete Student, Faculty &amp; Admin Hub</span>
           </div>
 
           <h1 className="font-display text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
-            Your centralized college hub for papers, schedules &amp; progress.
+            Your centralized college hub for papers, schedules, AI notes &amp; placements.
           </h1>
           <p className="max-w-lg text-sm leading-relaxed text-[var(--text-secondary)]">
-            Role-isolated Student and Admin portals backed by PostgreSQL, Spring Security JWT, and an
+            Role-isolated Student, Faculty, and Admin portals backed by Spring Security JWT and an
             admin-managed academic catalog with zero placeholder data.
           </p>
 
@@ -116,11 +118,12 @@ export default function LoginPage() {
           animate={{ opacity: 1, y: 0 }}
           className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xl backdrop-blur-xl sm:p-8"
         >
-          <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-[var(--bg-elevated)] p-1.5">
+          <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[var(--bg-elevated)] p-1.5 sm:grid-cols-4">
             {[
-              { id: 'student-login', label: 'Student Login' },
+              { id: 'student-login', label: 'Student' },
               { id: 'student-register', label: 'Register' },
-              { id: 'admin-login', label: 'Admin Portal' },
+              { id: 'faculty-login', label: 'Faculty' },
+              { id: 'admin-login', label: 'Admin' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -179,11 +182,6 @@ export default function LoginPage() {
                       className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 text-xs outline-none focus:border-indigo-500"
                     >
                       <option value="">Select Dept</option>
-                      <option value="Computer">Computer</option>
-                      <option value="IT">IT</option>
-                      <option value="ENTC">ENTC</option>
-                      <option value="Mechanical">Mechanical</option>
-                      <option value="Civil">Civil</option>
                       {catalog?.departments?.map((d) => (
                         <option key={d.id} value={d.id}>
                           {d.code} — {d.name}
@@ -201,11 +199,6 @@ export default function LoginPage() {
                       className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 text-xs outline-none focus:border-indigo-500"
                     >
                       <option value="">Select Sem</option>
-                      {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
-                        <option key={sem} value={sem}>
-                          Semester {sem}
-                        </option>
-                      ))}
                       {catalog?.semesters?.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.label}
@@ -267,6 +260,11 @@ export default function LoginPage() {
                 <>
                   <UserPlus className="h-4 w-4" />
                   <span>{submitting ? 'Creating Account...' : 'Create Student Account'}</span>
+                </>
+              ) : mode === 'faculty-login' ? (
+                <>
+                  <GraduationCap className="h-4 w-4" />
+                  <span>{submitting ? 'Verifying Faculty...' : 'Sign In to Faculty Portal'}</span>
                 </>
               ) : mode === 'admin-login' ? (
                 <>

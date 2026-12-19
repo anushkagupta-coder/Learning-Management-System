@@ -50,12 +50,20 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
+  const loginFaculty = async (credentials) => {
+    const { data } = await apiClient.post('/auth/faculty/login', credentials);
+    setStoredToken(data.token);
+    setUser(data.user);
+    return data.user;
+  };
+
   const logout = () => {
     setStoredToken(null);
     setUser(null);
   };
 
   const isAdmin = Boolean(user?.roles?.includes('ROLE_ADMIN'));
+  const isFaculty = Boolean(user?.roles?.includes('ROLE_FACULTY'));
   const isStudent = Boolean(user?.roles?.includes('ROLE_STUDENT'));
 
   return (
@@ -65,9 +73,11 @@ export function AuthProvider({ children }) {
         initializing,
         isAuthenticated: Boolean(user),
         isAdmin,
+        isFaculty,
         isStudent,
         loginStudent,
         registerStudent,
+        loginFaculty,
         loginAdmin,
         refreshUser: hydrate,
         logout,

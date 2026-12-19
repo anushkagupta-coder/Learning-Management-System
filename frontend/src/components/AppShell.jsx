@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   Award,
+  BarChart3,
   BookMarked,
   Briefcase,
   Building2,
@@ -19,13 +20,14 @@ import {
   ShieldCheck,
   Sparkles,
   Trophy,
+  UserCircle2,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import ThemeToggle from './ThemeToggle';
 
 export default function AppShell({ activeView, onNavigate, children }) {
-  const { user, isAdmin, logout } = useAuth();
+  const { user, isAdmin, isFaculty, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navItems = [
@@ -40,8 +42,13 @@ export default function AppShell({ activeView, onNavigate, children }) {
     { id: 'news', label: 'News & Updates', icon: Newspaper, badge: 'MOD 7' },
     { id: 'tests', label: 'Mock Tests', icon: Trophy, badge: 'MOD 8' },
     { id: 'events', label: 'Campus Events', icon: PartyPopper, badge: 'MOD 10' },
+    { id: 'profile', label: 'My Profile', icon: UserCircle2 },
+    ...(isFaculty || isAdmin
+      ? [{ id: 'faculty-workspace', label: 'Faculty Hub', icon: GraduationCap, badge: 'FACULTY' }]
+      : []),
     ...(isAdmin
       ? [
+          { id: 'admin-users', label: 'Users, Analytics & Audit', icon: BarChart3, badge: 'ADMIN' },
           { id: 'admin-academics', label: 'Academic Setup', icon: Building2, badge: 'ADMIN' },
           { id: 'admin-papers', label: 'Paper Manager', icon: ShieldCheck, badge: 'ADMIN' },
           { id: 'admin-schedule', label: 'Schedule Manager', icon: CalendarDays, badge: 'ADMIN' },
@@ -112,7 +119,7 @@ export default function AppShell({ activeView, onNavigate, children }) {
           <p className="truncate text-[11px] text-[var(--text-secondary)]">{user?.email}</p>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <span className="rounded-md bg-indigo-500/15 px-2 py-0.5 font-mono-tech text-[10px] font-medium text-indigo-600 dark:text-indigo-300">
-              {isAdmin ? 'ADMIN' : user?.rollNumber || 'STUDENT'}
+              {isAdmin ? 'ADMIN' : isFaculty ? user?.employeeCode || 'FACULTY' : user?.rollNumber || 'STUDENT'}
             </span>
             {user?.xpPoints != null && (
               <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-2 py-0.5 font-mono-tech text-[10px] font-medium text-amber-600 dark:text-amber-300">
@@ -175,7 +182,11 @@ export default function AppShell({ activeView, onNavigate, children }) {
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
               <span className="font-mono-tech text-xs text-[var(--text-secondary)]">
-                {isAdmin ? 'PORTAL // ADMIN_CONSOLE' : 'PORTAL // STUDENT_HUB'}
+                {isAdmin
+                  ? 'PORTAL // ADMIN_CONSOLE'
+                  : isFaculty
+                    ? 'PORTAL // FACULTY_HUB'
+                    : 'PORTAL // STUDENT_HUB'}
               </span>
             </div>
           </div>

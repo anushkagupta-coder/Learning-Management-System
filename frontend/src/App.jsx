@@ -26,9 +26,12 @@ import MockTestsPage from './pages/MockTestsPage';
 import AdminMockTestsPage from './pages/AdminMockTestsPage';
 import CampusEventsPage from './pages/CampusEventsPage';
 import AdminCampusEventsPage from './pages/AdminCampusEventsPage';
+import ProfilePage from './pages/ProfilePage';
+import FacultyWorkspacePage from './pages/FacultyWorkspacePage';
+import AdminUsersAnalyticsPage from './pages/AdminUsersAnalyticsPage';
 
 export default function App() {
-  const { isAuthenticated, initializing, isAdmin } = useAuth();
+  const { isAuthenticated, initializing, isAdmin, isFaculty } = useAuth();
   const [activeView, setActiveView] = useState('overview');
   const [upcomingNotice, setUpcomingNotice] = useState(null);
 
@@ -124,6 +127,9 @@ export default function App() {
       {activeView === 'news' && <NewsPage />}
       {activeView === 'tests' && <MockTestsPage />}
       {activeView === 'events' && <CampusEventsPage />}
+      {activeView === 'profile' && <ProfilePage />}
+      {activeView === 'faculty-workspace' && (isFaculty || isAdmin) && <FacultyWorkspacePage />}
+      {activeView === 'admin-users' && isAdmin && <AdminUsersAnalyticsPage />}
       {activeView === 'admin-academics' && isAdmin && <AdminAcademicsPage />}
       {activeView === 'admin-papers' && isAdmin && <AdminPapersPage />}
       {activeView === 'admin-schedule' && isAdmin && <AdminSchedulePage />}
