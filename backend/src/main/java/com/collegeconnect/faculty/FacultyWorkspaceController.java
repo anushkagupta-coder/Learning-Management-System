@@ -142,7 +142,7 @@ public class FacultyWorkspaceController {
         CalendarEventRequest calReq = new CalendarEventRequest(
                 req.title(),
                 req.description(),
-                CalendarEventType.ASSIGNMENT_DEADLINE,
+                CalendarEventType.ASSIGNMENT,
                 req.dueDate(),
                 null,
                 null,
