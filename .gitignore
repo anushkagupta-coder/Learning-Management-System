@@ -6,5 +6,8 @@ frontend/dist/
 *.log
 .DS_Store
 Thumbs.db
-storage/
-.env
+/storage/
+/backend/storage/
+/backend/data/
+/.env
+backend/.env
