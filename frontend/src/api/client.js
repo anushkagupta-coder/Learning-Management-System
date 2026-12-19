@@ -2,8 +2,16 @@ import axios from 'axios';
 
 const TOKEN_STORAGE_KEY = 'cc_auth_token';
 
+export function resolveApiBaseUrl(rawUrl = import.meta.env.VITE_API_BASE_URL) {
+  const trimmed = (rawUrl || '').trim().replace(/\/+$/, '');
+  if (!trimmed) {
+    return '/api';
+  }
+  return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+}
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  baseURL: resolveApiBaseUrl(),
   timeout: 20000,
 });
 
