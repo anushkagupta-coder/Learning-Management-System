@@ -7,7 +7,6 @@ import {
   Calendar,
   CheckCircle2,
   Flame,
-  Lock,
   Plus,
   Sparkles,
   Target,
@@ -16,6 +15,7 @@ import {
 } from 'lucide-react';
 import { apiClient } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import BadgeAvatar from '../components/BadgeAvatar';
 
 const ACTIVITY_TYPES = [
   { value: 'STUDY_SESSION', label: 'Study Session', xp: 25 },
@@ -502,13 +502,7 @@ export default function LearningStreaksPage() {
                   }`}
                 >
                   <div className="flex items-start gap-3">
-                    <div
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                        badge.unlocked ? 'bg-amber-500 text-slate-950' : 'bg-slate-500/15 text-[var(--text-secondary)]'
-                      }`}
-                    >
-                      {badge.unlocked ? <Trophy className="h-5 w-5" /> : <Lock className="h-4 w-4" />}
-                    </div>
+                    <BadgeAvatar badge={badge} locked={!badge.unlocked} />
                     <div>
                       <p className="text-sm font-bold">{badge.title}</p>
                       <p className="text-xs text-[var(--text-secondary)]">{badge.description}</p>

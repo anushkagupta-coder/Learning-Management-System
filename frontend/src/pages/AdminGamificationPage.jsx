@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Award, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react';
+import { Award, ImagePlus, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react';
 import { apiClient } from '../api/client';
+import BadgeAvatar, { BADGE_ICON_OPTIONS } from '../components/BadgeAvatar';
 
 const CRITERIA_TYPES = [
   { value: 'TOTAL_ACTIVITIES', label: 'Total Activities Completed' },
@@ -68,6 +69,10 @@ const EMPTY_FORM = {
 export default function AdminGamificationPage() {
   const queryClient = useQueryClient();
   const [form, setForm] = useState(EMPTY_FORM);
+  const [badgeImageFile, setBadgeImageFile] = useState(null);
+  const [badgePreviewUrl, setBadgePreviewUrl] = useState(null);
+  const [imageVersion, setImageVersion] = useState(0);
+  const imgInputRef = useRef(null);
   const [editing, setEditing] = useState(null);
   const [feedback, setFeedback] = useState({ type: '', message: '' });
 
@@ -77,9 +82,19 @@ export default function AdminGamificationPage() {
   });
 
   const invalidate = () => {
+    setImageVersion((v) => v + 1);
     queryClient.invalidateQueries({ queryKey: ['admin-achievements'] });
     queryClient.invalidateQueries({ queryKey: ['gamification-me'] });
     queryClient.invalidateQueries({ queryKey: ['admin-audit-logs'] });
+  };
+
+  const resetForm = () => {
+    setForm(EMPTY_FORM);
+    setEditing(null);
+    setBadgeImageFile(null);
+    if (badgePreviewUrl) URL.revokeObjectURL(badgePreviewUrl);
+    setBadgePreviewUrl(null);
+    if (imgInputRef.current) imgInputRef.current.value = '';
   };
 
   const saveMutation = useMutation({
@@ -94,19 +109,35 @@ export default function AdminGamificationPage() {
         badgeIcon: form.badgeIcon.trim() || 'award',
         active: Boolean(form.active),
       };
-      if (editing) {
-        return (await apiClient.put(`/admin/achievements/${editing.id}`, payload)).data;
+      const saved = editing
+        ? (await apiClient.put(`/admin/achievements/${editing.id}`, payload)).data
+        : (await apiClient.post('/admin/achievements', payload)).data;
+
+      if (badgeImageFile) {
+        const fd = new FormData();
+        fd.append('image', badgeImageFile);
+        return (await apiClient.post(`/admin/achievements/${saved.id}/image`, fd)).data;
       }
-      return (await apiClient.post('/admin/achievements', payload)).data;
+      return saved;
     },
     onSuccess: () => {
       setFeedback({ type: 'success', message: editing ? 'Badge updated.' : 'Badge created.' });
-      setForm(EMPTY_FORM);
-      setEditing(null);
+      resetForm();
       invalidate();
     },
     onError: (err) => {
       setFeedback({ type: 'error', message: err.response?.data?.message || 'Could not save achievement badge.' });
+    },
+  });
+
+  const removeImageMutation = useMutation({
+    mutationFn: async (id) => (await apiClient.delete(`/admin/achievements/${id}/image`)).data,
+    onSuccess: (updated) => {
+      setFeedback({ type: 'success', message: 'Custom badge image removed.' });
+      if (editing && editing.id === updated.id) {
+        setEditing(updated);
+      }
+      invalidate();
     },
   });
 
@@ -144,6 +175,9 @@ export default function AdminGamificationPage() {
 
   const startEdit = (item) => {
     setEditing(item);
+    setBadgeImageFile(null);
+    if (badgePreviewUrl) URL.revokeObjectURL(badgePreviewUrl);
+    setBadgePreviewUrl(null);
     setForm({
       code: item.code,
       title: item.title,
@@ -156,6 +190,13 @@ export default function AdminGamificationPage() {
     });
   };
 
+  const handleImagePick = (e) => {
+    const picked = e.target.files?.[0] || null;
+    if (badgePreviewUrl) URL.revokeObjectURL(badgePreviewUrl);
+    setBadgeImageFile(picked);
+    setBadgePreviewUrl(picked ? URL.createObjectURL(picked) : null);
+  };
+
   return (
     <div className="space-y-6">
       <section className="flex flex-col justify-between gap-4 rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-sm sm:flex-row sm:items-center">
@@ -165,7 +206,7 @@ export default function AdminGamificationPage() {
           </p>
           <h1 className="mt-1 font-display text-2xl font-extrabold">Achievement Badges &amp; Milestones</h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Configure XP milestones, streak badges, and quiz achievements evaluated automatically for students.
+            Configure XP milestones, choose icons, or upload custom badge images evaluated automatically for students.
           </p>
         </div>
 
@@ -208,10 +249,7 @@ export default function AdminGamificationPage() {
             {editing && (
               <button
                 type="button"
-                onClick={() => {
-                  setEditing(null);
-                  setForm(EMPTY_FORM);
-                }}
+                onClick={resetForm}
                 className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-3.5 w-3.5" />
@@ -255,6 +293,70 @@ export default function AdminGamificationPage() {
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm"
             />
+          </div>
+
+          {/* Badge Icon Selector & Custom Image Upload */}
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold">Badge Icon (used when no custom image)</label>
+            <div className="grid grid-cols-4 gap-1.5">
+              {BADGE_ICON_OPTIONS.map(({ id, label, Icon }) => {
+                const selected = form.badgeIcon === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setForm({ ...form, badgeIcon: id })}
+                    className={`flex items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11px] font-semibold transition ${
+                      selected
+                        ? 'border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold">Custom Badge Image (PNG / JPG / WEBP, optional)</label>
+            <div className="flex items-center gap-3">
+              {badgePreviewUrl ? (
+                <img
+                  src={badgePreviewUrl}
+                  alt="Badge preview"
+                  className="h-12 w-12 shrink-0 rounded-2xl border border-amber-400/60 object-cover"
+                />
+              ) : editing ? (
+                <BadgeAvatar badge={{ ...editing, badgeIcon: form.badgeIcon }} refreshKey={imageVersion} />
+              ) : (
+                <BadgeAvatar badge={{ badgeIcon: form.badgeIcon, hasBadgeImage: false }} />
+              )}
+
+              <label className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-amber-500/40 bg-amber-500/5 px-3 py-2.5 text-xs font-semibold text-amber-700 transition hover:bg-amber-500/10 dark:text-amber-300">
+                <ImagePlus className="h-4 w-4 shrink-0" />
+                <span className="truncate">{badgeImageFile ? badgeImageFile.name : 'Choose Badge Image'}</span>
+                <input
+                  ref={imgInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
+                  onChange={handleImagePick}
+                  className="hidden"
+                />
+              </label>
+
+              {editing?.hasBadgeImage && !badgeImageFile && (
+                <button
+                  type="button"
+                  onClick={() => removeImageMutation.mutate(editing.id)}
+                  className="rounded-xl border border-rose-500/30 px-2.5 py-2 text-[11px] font-semibold text-rose-500 hover:bg-rose-500/10"
+                >
+                  Remove
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
@@ -334,22 +436,25 @@ export default function AdminGamificationPage() {
                   key={item.id}
                   className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-3.5"
                 >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="truncate text-sm font-bold">{item.title}</p>
-                      <span className="rounded-md bg-indigo-500/15 px-2 py-0.5 font-mono-tech text-[10px] text-indigo-600 dark:text-indigo-300">
-                        {item.code}
-                      </span>
-                      {!item.active && (
-                        <span className="rounded-md bg-slate-500/20 px-2 py-0.5 font-mono-tech text-[10px] text-[var(--text-secondary)]">
-                          INACTIVE
+                  <div className="flex min-w-0 items-start gap-3">
+                    <BadgeAvatar badge={item} refreshKey={imageVersion} />
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="truncate text-sm font-bold">{item.title}</p>
+                        <span className="rounded-md bg-indigo-500/15 px-2 py-0.5 font-mono-tech text-[10px] text-indigo-600 dark:text-indigo-300">
+                          {item.code}
                         </span>
-                      )}
+                        {!item.active && (
+                          <span className="rounded-md bg-slate-500/20 px-2 py-0.5 font-mono-tech text-[10px] text-[var(--text-secondary)]">
+                            INACTIVE
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{item.description}</p>
+                      <p className="mt-1 font-mono-tech text-[10px] text-[var(--text-secondary)]">
+                        {item.criteriaType} &ge; {item.thresholdValue} • +{item.xpReward} XP
+                      </p>
                     </div>
-                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{item.description}</p>
-                    <p className="mt-1 font-mono-tech text-[10px] text-[var(--text-secondary)]">
-                      {item.criteriaType} &ge; {item.thresholdValue} • +{item.xpReward} XP
-                    </p>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1.5">
