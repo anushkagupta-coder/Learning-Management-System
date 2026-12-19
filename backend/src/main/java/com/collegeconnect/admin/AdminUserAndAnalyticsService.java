@@ -6,6 +6,7 @@ import com.collegeconnect.academics.Semester;
 import com.collegeconnect.academics.SemesterRepository;
 import com.collegeconnect.academics.Subject;
 import com.collegeconnect.academics.SubjectRepository;
+import com.collegeconnect.auth.AuthService;
 import com.collegeconnect.auth.CustomUserDetails;
 import com.collegeconnect.auth.FacultyProfile;
 import com.collegeconnect.auth.FacultyProfileRepository;
@@ -67,14 +68,14 @@ public class AdminUserAndAnalyticsService {
             @NotBlank @Size(min = 2, max = 120) String fullName,
             @NotBlank @Email String email,
             @NotBlank @Size(min = 6, max = 100) String password,
-            @NotBlank @Size(min = 3, max = 40) String rollNumber,
+            @NotBlank @Size(min = 1, max = 40) String rollNumber,
             Long departmentId,
             Long semesterId
     ) {}
 
     public record UpdateStudentRequest(
             @NotBlank @Size(min = 2, max = 120) String fullName,
-            @NotBlank @Size(min = 3, max = 40) String rollNumber,
+            @NotBlank @Size(min = 1, max = 40) String rollNumber,
             Long departmentId,
             Long semesterId,
             Boolean active
@@ -220,7 +221,7 @@ public class AdminUserAndAnalyticsService {
     @Transactional
     public StudentRecordDto createStudent(CreateStudentRequest req, CustomUserDetails admin) {
         String email = req.email().trim().toLowerCase();
-        String roll = req.rollNumber().trim().toUpperCase();
+        String roll = AuthService.normalizeAndValidateRollNumber(req.rollNumber());
         if (userRepository.existsByEmailIgnoreCase(email)) {
             throw new ApiException(HttpStatus.CONFLICT, "Email already registered: " + email);
         }
@@ -253,7 +254,7 @@ public class AdminUserAndAnalyticsService {
     public StudentRecordDto updateStudent(Long userId, UpdateStudentRequest req, CustomUserDetails admin) {
         StudentProfile sp = studentProfileRepository.findDetailedByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Student record not found"));
-        String roll = req.rollNumber().trim().toUpperCase();
+        String roll = AuthService.normalizeAndValidateRollNumber(req.rollNumber());
         studentProfileRepository.findByRollNumberIgnoreCase(roll)
                 .filter(other -> !other.getUser().getId().equals(userId))
                 .ifPresent(other -> {

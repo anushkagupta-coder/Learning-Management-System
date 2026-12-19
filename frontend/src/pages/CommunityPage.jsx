@@ -39,7 +39,6 @@ export default function CommunityPage() {
 
   const [selectedPostId, setSelectedPostId] = useState(null);
   const [replyText, setReplyText] = useState('');
-  const [replyAnonymous, setReplyAnonymous] = useState(false);
 
   const [reportTarget, setReportTarget] = useState(null);
   const [reportForm, setReportForm] = useState({ reason: 'Inappropriate content', details: '' });
@@ -137,12 +136,11 @@ export default function CommunityPage() {
       (
         await apiClient.post(`/community/posts/${selectedPostId}/replies`, {
           content: replyText.trim(),
-          anonymous: replyAnonymous,
+          anonymous: false,
         })
       ).data,
     onSuccess: () => {
       setReplyText('');
-      setReplyAnonymous(false);
       invalidate();
     },
     onError: (err) => {
@@ -576,15 +574,7 @@ export default function CommunityPage() {
                     onChange={(e) => setReplyText(e.target.value)}
                     className="w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm"
                   />
-                  <div className="flex items-center justify-between gap-2">
-                    <label className="flex items-center gap-2 text-xs font-semibold">
-                      <input
-                        type="checkbox"
-                        checked={replyAnonymous}
-                        onChange={(e) => setReplyAnonymous(e.target.checked)}
-                      />
-                      <span>Reply anonymously</span>
-                    </label>
+                  <div className="flex items-center justify-end">
                     <button
                       type="submit"
                       disabled={addReplyMutation.isPending}

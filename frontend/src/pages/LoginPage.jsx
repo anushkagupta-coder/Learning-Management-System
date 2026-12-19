@@ -1,14 +1,32 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { GraduationCap, Lock, Mail, ShieldCheck, Sparkles, UserPlus } from 'lucide-react';
 import { apiClient } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import ThemeToggle from '../components/ThemeToggle';
 
+const CAMPUS_QUOTES = [
+  'Less scrolling, more scoring. Welcome to your college hub!',
+  "Assignments won't do themselves. But hey, we've got your back!",
+  'Your campus life, minus the chaos.',
+  'Big dreams, small deadlines, one College Connect.',
+  'Login now. Procrastinate productively later. 😉',
+  'Where attendance meets ambition and coffee meets deadlines.',
+  'One login. A whole lot of college magic.',
+];
+
 export default function LoginPage() {
   const { loginStudent, registerStudent, loginFaculty, loginAdmin } = useAuth();
   const [mode, setMode] = useState('student-login');
+  const [quoteIdx, setQuoteIdx] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setQuoteIdx((prev) => (prev + 1) % CAMPUS_QUOTES.length);
+    }, 4200);
+    return () => clearInterval(timer);
+  }, []);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -37,10 +55,10 @@ export default function LoginPage() {
         await loginAdmin({ email, password });
       } else {
         await registerStudent({
-          fullName,
-          email,
+          fullName: fullName.trim(),
+          email: email.trim(),
           password,
-          rollNumber,
+          rollNumber: rollNumber.trim(),
           departmentId: departmentId ? Number(departmentId) : null,
           semesterId: semesterId ? Number(semesterId) : null,
         });
@@ -74,8 +92,8 @@ export default function LoginPage() {
           </div>
           <div>
             <span className="font-display text-lg font-extrabold tracking-tight">College Connect</span>
-            <p className="font-mono-tech text-[10px] text-[var(--text-secondary)]">
-              ACADEMIC ECOSYSTEM // ALL MODULES LIVE
+            <p className="font-mono-tech text-[10px] tracking-wide text-[var(--text-secondary)]">
+              YOUR CAMPUS. YOUR COMMUNITY. YOUR NEXT BIG THING.
             </p>
           </div>
         </div>
@@ -88,9 +106,8 @@ export default function LoginPage() {
           animate={{ opacity: 1, y: 0 }}
           className="space-y-5"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-300">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Complete Student, Faculty &amp; Admin Hub</span>
+          <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3.5 py-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-300">
+            <span>🎓 Your degree is loading… your future is waiting. Let&apos;s get you in!</span>
           </div>
 
           <h1 className="font-display text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">
@@ -100,6 +117,32 @@ export default function LoginPage() {
             Role-isolated Student, Faculty, and Admin portals backed by Spring Security JWT and an
             admin-managed academic catalog with zero placeholder data.
           </p>
+
+          <button
+            type="button"
+            onClick={() => setQuoteIdx((prev) => (prev + 1) % CAMPUS_QUOTES.length)}
+            title="Click for next campus vibe"
+            className="flex w-full items-center justify-between gap-3 rounded-2xl border border-indigo-500/20 bg-indigo-500/5 px-4 py-2.5 text-left transition hover:border-indigo-500/40"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <Sparkles className="h-4 w-4 shrink-0 text-indigo-500" />
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={quoteIdx}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.2 }}
+                  className="text-xs font-medium italic text-[var(--text-primary)]"
+                >
+                  &ldquo;{CAMPUS_QUOTES[quoteIdx]}&rdquo;
+                </motion.span>
+              </AnimatePresence>
+            </div>
+            <span className="shrink-0 font-mono-tech text-[10px] text-[var(--text-secondary)]">
+              {quoteIdx + 1}/{CAMPUS_QUOTES.length}
+            </span>
+          </button>
 
           <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 shadow-sm">
             <p className="font-mono-tech text-[11px] font-semibold text-[var(--text-secondary)] uppercase">
@@ -167,7 +210,7 @@ export default function LoginPage() {
                     required
                     value={rollNumber}
                     onChange={(e) => setRollNumber(e.target.value)}
-                    placeholder="Enter your roll number"
+                    placeholder="Enter roll number (e.g. 1–500)"
                     className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm uppercase outline-none focus:border-indigo-500"
                   />
                 </div>

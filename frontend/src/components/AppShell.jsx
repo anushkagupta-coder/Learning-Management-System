@@ -32,16 +32,16 @@ export default function AppShell({ activeView, onNavigate, children }) {
 
   const navItems = [
     { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'papers', label: 'Previous Year Papers', icon: FileText, badge: 'MOD 1' },
-    { id: 'calendar', label: 'Academic Calendar', icon: CalendarDays, badge: 'MOD 2' },
-    { id: 'timetable', label: 'Timetable', icon: Clock, badge: 'MOD 2' },
-    { id: 'streaks', label: 'Learning Streaks', icon: Flame, badge: 'MOD 3' },
-    { id: 'placements', label: 'Placements & Roadmaps', icon: Briefcase, badge: 'MOD 4' },
-    { id: 'community', label: 'Community Forum', icon: MessageSquare, badge: 'MOD 5' },
-    { id: 'notes', label: 'Notes & AI Studio', icon: BookMarked, badge: 'MOD 6' },
-    { id: 'news', label: 'News & Updates', icon: Newspaper, badge: 'MOD 7' },
-    { id: 'tests', label: 'Mock Tests', icon: Trophy, badge: 'MOD 8' },
-    { id: 'events', label: 'Campus Events', icon: PartyPopper, badge: 'MOD 10' },
+    { id: 'papers', label: 'Previous Year Papers', icon: FileText },
+    { id: 'calendar', label: 'Academic Calendar', icon: CalendarDays },
+    { id: 'timetable', label: 'Timetable', icon: Clock },
+    { id: 'streaks', label: 'Learning Streaks', icon: Flame },
+    { id: 'placements', label: 'Placements & Roadmaps', icon: Briefcase },
+    { id: 'community', label: 'Community Forum', icon: MessageSquare },
+    { id: 'notes', label: 'Notes & AI Studio', icon: BookMarked },
+    { id: 'news', label: 'News & Updates', icon: Newspaper },
+    { id: 'tests', label: 'Mock Tests', icon: Trophy },
+    { id: 'events', label: 'Campus Events', icon: PartyPopper },
     { id: 'profile', label: 'My Profile', icon: UserCircle2 },
     ...(isFaculty || isAdmin
       ? [{ id: 'faculty-workspace', label: 'Faculty Hub', icon: GraduationCap, badge: 'FACULTY' }]
@@ -75,7 +75,7 @@ export default function AppShell({ activeView, onNavigate, children }) {
         </div>
       </div>
 
-      <nav className="mt-5 min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-1" aria-label="Primary Sidebar">
+      <nav className="sidebar-scrollbar mt-5 min-h-0 flex-1 space-y-1.5 overflow-y-auto overflow-x-hidden pr-1" aria-label="Primary Sidebar">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = activeView === item.id;
@@ -87,13 +87,13 @@ export default function AppShell({ activeView, onNavigate, children }) {
                 onNavigate(item.id);
                 setMobileOpen(false);
               }}
-              className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+              className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                 active
                   ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/25'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
               }`}
             >
-              <span className="flex items-center gap-2.5">
+              <span className="flex min-w-0 items-center gap-2.5">
                 <Icon className="h-4 w-4 shrink-0" />
                 <span className="truncate">{item.label}</span>
               </span>

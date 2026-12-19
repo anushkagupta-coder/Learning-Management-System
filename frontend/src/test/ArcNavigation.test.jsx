@@ -17,6 +17,7 @@ describe('ArcNavigation', () => {
     expect(screen.getByText('News & Updates')).toBeInTheDocument();
     expect(screen.getByText('Mock Tests')).toBeInTheDocument();
     expect(screen.getByText('Campus Events')).toBeInTheDocument();
+    expect(screen.queryByText(/^MOD[_ ]/i)).not.toBeInTheDocument();
     expect(screen.getAllByText('LIVE')).toHaveLength(10);
 
     fireEvent.click(screen.getByText('Calendar'));

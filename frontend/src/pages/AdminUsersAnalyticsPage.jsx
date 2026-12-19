@@ -314,7 +314,7 @@ export default function AdminUsersAnalyticsPage() {
             <input
               type="text"
               required
-              placeholder="Roll Number"
+              placeholder="Roll Number (1–500)"
               value={studentForm.rollNumber}
               onChange={(e) => setStudentForm({ ...studentForm, rollNumber: e.target.value })}
               className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm uppercase"

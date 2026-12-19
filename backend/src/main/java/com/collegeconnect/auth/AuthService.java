@@ -29,7 +29,7 @@ public class AuthService {
             @NotBlank @Size(min = 2, max = 120) String fullName,
             @NotBlank @Email String email,
             @NotBlank @Size(min = 6, max = 100) String password,
-            @NotBlank @Size(min = 3, max = 40) String rollNumber,
+            @NotBlank @Size(min = 1, max = 40) String rollNumber,
             Long departmentId,
             Long semesterId
     ) {}
@@ -98,10 +98,29 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
+    public static String normalizeAndValidateRollNumber(String rawRollNumber) {
+        String normalized = rawRollNumber == null ? "" : rawRollNumber.trim().toUpperCase();
+        if (normalized.isEmpty() || normalized.length() > 40) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Roll number must be between 1 and 40 characters");
+        }
+        if (normalized.matches("\\d+")) {
+            int numericValue;
+            try {
+                numericValue = Integer.parseInt(normalized);
+            } catch (NumberFormatException ex) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Roll number must be between 1 and 500");
+            }
+            if (numericValue < 1 || numericValue > 500) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Roll number must be between 1 and 500");
+            }
+        }
+        return normalized;
+    }
+
     @Transactional
     public AuthResponse registerStudent(RegisterStudentRequest req) {
         String normalizedEmail = req.email().trim().toLowerCase();
-        String normalizedRoll = req.rollNumber().trim().toUpperCase();
+        String normalizedRoll = normalizeAndValidateRollNumber(req.rollNumber());
 
         if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
             throw new ApiException(HttpStatus.CONFLICT, "An account with this email already exists");

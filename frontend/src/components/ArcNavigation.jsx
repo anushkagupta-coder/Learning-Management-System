@@ -235,8 +235,7 @@ export default function ArcNavigation({ activeModule, onSelectModule }) {
               </div>
 
               <div className="mt-3 w-full">
-                <p className="font-mono-tech text-[10px] text-[var(--text-secondary)]">{mod.shortTag}</p>
-                <p className="mt-0.5 truncate text-xs font-semibold text-[var(--text-primary)]">
+                <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
                   {mod.label}
                 </p>
               </div>

@@ -294,7 +294,7 @@ public class CommunityService {
         reply.setPost(post);
         reply.setAuthor(userRepository.getReferenceById(user.getId()));
         reply.setContent(req.content().trim());
-        reply.setAnonymous(Boolean.TRUE.equals(req.anonymous()));
+        reply.setAnonymous(false);
         reply = replyRepository.save(reply);
 
         post.setReplyCount(post.getReplyCount() + 1);
