@@ -31,7 +31,10 @@ public class SecurityConfig {
             JwtAuthenticationFilter jwtAuthenticationFilter,
             @Value("${app.cors.allowed-origins:http://localhost:5173}") List<String> allowedOrigins) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-        this.allowedOrigins = allowedOrigins;
+        this.allowedOrigins = allowedOrigins.stream()
+                .map(origin -> origin == null ? "" : origin.trim().replaceAll("/+$", ""))
+                .filter(origin -> !origin.isEmpty())
+                .toList();
     }
 
     @Bean
